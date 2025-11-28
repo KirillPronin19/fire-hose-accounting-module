@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учёт пожарных рукавов</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <!-- Экран авторизации -->
+    <div id="loginScreen" class="login-screen active">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>Учёт пожарных рукавов</h1>
+                <p>Система управления материальной базой</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Логин</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Пожарная часть</label>
+                    <select id="department" required>
+                        <option value="">Выберите часть</option>
+                        <option value="1">ПЧ-1 (Центральная)</option>
+                        <option value="2">ПЧ-2 (Северная)</option>
+                        <option value="3">ПЧ-3 (Южная)</option>
+                        <option value="4">ПЧ-4 (Западная)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary login-btn">Войти</button>
+            </form>
+            <div class="demo-accounts">
+                <h3>Тестовые аккаунты:</h3>
+                <div class="demo-account">
+                    <strong>Начальник части:</strong> chief1 / pass123 (ПЧ-1)
+                </div>
+                <div class="demo-account">
+                    <strong>Начальник караула:</strong> guard1 / pass123 (ПЧ-1)
+                </div>
+                <div class="demo-account">
+                    <strong>Просмотр:</strong> viewer1 / pass123 (ПЧ-1)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <div id="app" class="app-container">
+        <!-- Сайдбар -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Учёт рукавов</h1>
+                <div class="user-info">
+                    <span id="userName">Пользователь</span>
+                    <span id="userRole" class="user-role">Роль</span>
+                    <span id="userDepartment" class="user-department">ПЧ-1</span>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <span class="material-icons">dashboard</span>
+                    <span>Главная</span>
+                </a>
+                <a href="#" class="nav-item" data-section="catalog">
+                    <span class="material-icons">inventory_2</span>
+                    <span>Каталог рукавов</span>
+                </a>
+                <a href="#" class="nav-item" data-section="tests">
+                    <span class="material-icons">science</span>
+                    <span>Испытания</span>
+                </a>
+                <a href="#" class="nav-item" data-section="reports">
+                    <span class="material-icons">assessment</span>
+                    <span>Отчёты</span>
+                </a>
+                <a href="#" class="nav-item" data-section="users" id="usersSection" style="display: none;">
+                    <span class="material-icons">people</span>
+                    <span>Пользователи</span>
+                </a>
+            </div>
+            <div class="sidebar-footer">
+                <button class="btn-secondary logout-btn">
+                    <span class="material-icons">logout</span>
+                    Выйти
+                </button>
+            </div>
+        </nav>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Верхняя панель -->
+            <header class="top-bar">
+                <div class="search-container">
+                    <span class="material-icons search-icon">search</span>
+                    <input type="text" class="search-input" placeholder="Поиск рукавов...">
+                </div>
+                <div class="user-actions">
+                    <div class="user-badge">
+                        <span id="currentUserInfo">Пользователь (Роль)</span>
+                        <span id="currentDepartmentInfo">ПЧ-1</span>
+                    </div>
+                    <button class="icon-btn" id="notificationsBtn">
+                        <span class="material-icons">notifications</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Контентные секции -->
+            <div class="content-wrapper">
+                <!-- Дашборд -->
+                <section id="dashboard" class="content-section active">
+                    <div class="section-header">
+                        <h2>Обзор системы</h2>
+                        <p id="departmentTitle">Статистика по вашей части</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <span class="material-icons">inventory_2</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalHoses">0</h3>
+                                <p>Всего рукавов</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon warning">
+                                <span class="material-icons">science</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="needTesting">0</h3>
+                                <p>Требуют испытаний</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon info">
+                                <span class="material-icons">build</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="inRepair">0</h3>
+                                <p>В ремонте</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon success">
+                                <span class="material-icons">check_circle</span>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="activeHoses">0</h3>
+                                <p>Исправны</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h3>Ближайшие испытания</h3>
+                        <div id="upcomingTests" class="activity-list">
+                            <!-- Список будет заполнен через JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Каталог рукавов -->
+                <section id="catalog" class="content-section">
+                    <div class="section-header">
+                        <h2>Каталог рукавов</h2>
+                        <div class="section-actions">
+                            <select id="departmentFilter" class="department-filter">
+                                <option value="current">Моя часть</option>
+                                <option value="all">Все части</option>
+                            </select>
+                            <button class="btn-primary" id="addHoseBtn" style="display: none;">
+                                <span class="material-icons">add</span>
+                                Добавить рукав
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Инв. номер</th>
+                                    <th>Диаметр</th>
+                                    <th>Длина</th>
+                                    <th>Статус</th>
+                                    <th>След. испытание</th>
+                                    <th>Пожарная часть</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hosesTableBody">
+                                <!-- Данные будут заполнены через JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Испытания -->
+                <section id="tests" class="content-section">
+                    <div class="section-header">
+                        <h2>Испытания рукавов</h2>
+                    </div>
+                    <div id="testsContainer">
+                        <!-- Контент испытаний -->
+                    </div>
+                </section>
+
+                <!-- Отчёты -->
+                <section id="reports" class="content-section">
+                    <div class="section-header">
+                        <h2>Отчёты</h2>
+                    </div>
+                    <div id="reportsContainer">
+                        <!-- Контент отчётов -->
+                    </div>
+                </section>
+
+                <!-- Пользователи (только для начальников частей) -->
+                <section id="users" class="content-section">
+                    <div class="section-header">
+                        <h2>Управление пользователями</h2>
+                        <button class="btn-primary" id="addUserBtn" style="display: none;">
+                            <span class="material-icons">person_add</span>
+                            Добавить пользователя
+                        </button>
+                    </div>
+                    <div id="usersContainer">
+                        <!-- Контент управления пользователями -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования рукава -->
+    <div id="hoseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Добавление рукава</h3>
+                <button class="icon-btn close-modal">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="hoseForm" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inventoryNumber">Инвентарный номер *</label>
+                        <input type="text" id="inventoryNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="diameter">Диаметр *</label>
+                        <select id="diameter" required>
+                            <option value="">Выберите диаметр</option>
+                            <option value="51">51 мм</option>
+                            <option value="66">66 мм</option>
+                            <option value="77">77 мм</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="length">Длина (м) *</label>
+                        <input type="number" id="length" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Местоположение *</label>
+                        <input type="text" id="location" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для изменения статуса и даты испытания -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Изменение статуса рукава</h3>
+                <button class="icon-btn close-status-modal">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="statusForm" class="modal-form">
+                <div class="form-group">
+                    <label for="statusSelect">Статус *</label>
+                    <select id="statusSelect" required>
+                        <option value="">Выберите статус</option>
+                        <option value="active">Исправен</option>
+                        <option value="test">На испытаниях</option>
+                        <option value="repair">В ремонте</option>
+                        <option value="written-off">Списан</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="nextTestDate">Следующее испытание *</label>
+                    <input type="date" id="nextTestDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="statusNotes">Примечания</label>
+                    <textarea id="statusNotes" rows="3" placeholder="Дополнительная информация..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelStatusBtn">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Подключаем все JS файлы -->
+    <script src="js/auth.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/operations.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/sections.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

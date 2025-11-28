@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug - Проверка данных</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f5f5f5; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug - Проверка системы</h1>
+    
+    <div class="section">
+        <h2>1. Проверка PHP API</h2>
+        <button onclick="testPHP()">Тестировать hose_inventory.php</button>
+        <div id="phpResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Проверка базы данных</h2>
+        <button onclick="testDB()">Проверить подключение к БД</button>
+        <div id="dbResult"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Проверка данных в БД</h2>
+        <button onclick="viewDB()">Показать все рукава в БД</button>
+        <div id="dbData"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. Проверка JavaScript</h2>
+        <button onclick="testJS()">Тестировать DataService</button>
+        <div id="jsResult"></div>
+    </div>
+
+    <script>
+        async function testPHP() {
+            const result = document.getElementById('phpResult');
+            result.innerHTML = 'Тестируем...';
+            
+            try {
+                const response = await fetch('hose_inventory.php?action=get_all');
+                const data = await response.json();
+                result.innerHTML = `<span class="success">✅ PHP API работает</span><br>
+                                   <strong>Получено рукавов:</strong> ${data.length}<br>
+                                   <pre>${JSON.stringify(data.slice(0, 3), null, 2)}</pre>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Ошибка PHP API:</span> ${error}`;
+            }
+        }
+
+        async function testDB() {
+            const result = document.getElementById('dbResult');
+            result.innerHTML = 'Проверяем...';
+            
+            try {
+                const response = await fetch('config/database.php');
+                result.innerHTML = `<span class="success">✅ Файл database.php доступен</span>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Ошибка доступа к database.php:</span> ${error}`;
+            }
+        }
+
+        async function viewDB() {
+            const result = document.getElementById('dbData');
+            result.innerHTML = 'Загружаем...';
+            
+            try {
+                const response = await fetch('view_database.php');
+                const text = await response.text();
+                result.innerHTML = `<div style="max-height: 400px; overflow: auto;">${text}</div>`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Ошибка:</span> ${error}`;
+            }
+        }
+
+        async function testJS() {
+            const result = document.getElementById('jsResult');
+            result.innerHTML = 'Тестируем...';
+            
+            try {
+                // Тестируем DataService
+                const dataService = {
+                    async getHoses() {
+                        const response = await fetch('hose_inventory.php?action=get_all');
+                        return await response.json();
+                    }
+                };
+                
+                const data = await dataService.getHoses();
+                result.innerHTML = `<span class="success">✅ JavaScript работает</span><br>
+                                   <strong>Рукавов в БД:</strong> ${data.length}`;
+            } catch (error) {
+                result.innerHTML = `<span class="error">❌ Ошибка JavaScript:</span> ${error}`;
+            }
+        }
+
+        // Авто-тест при загрузке
+        setTimeout(testPHP, 500);
+    </script>
+</body>
+</html>
